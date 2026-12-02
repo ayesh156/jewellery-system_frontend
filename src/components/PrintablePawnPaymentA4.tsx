@@ -36,19 +36,21 @@ interface PaymentData {
   notes?: string;
 }
 
+import { BRAND, handleBrandLogoError } from '../config/brand';
+
 interface PrintablePawnPaymentA4Props {
   data: PaymentData;
   company?: CompanyInfo;
 }
 
 const defaultCompany: CompanyInfo = {
-  name: 'Onelka Jewellery',
-  tagline: 'Exquisite Craftsmanship Since 1985',
-  address: 'Makandura, Matara.',
-  city: 'Matara',
-  country: 'Sri Lanka',
-  phone: '0770400789',
-  email: 'onelkajewellery95@gmail.com',
+  name: BRAND.name,
+  tagline: BRAND.tagline,
+  address: BRAND.address,
+  city: BRAND.city,
+  country: BRAND.country,
+  phone: BRAND.phone,
+  email: BRAND.email,
 };
 
 function fmtCurrency(n: number) {
@@ -277,9 +279,9 @@ export function PrintablePawnPaymentA4({ data, company: companyProp }: Printable
       <div className="inv-header">
         <div className="inv-header-left">
           <img
-            src="/logo.jpg" alt="Logo"
+            src={BRAND.logoUrl} alt={company.name}
             style={{ width: '50px', height: '50px', objectFit: 'contain', borderRadius: '4px', display: 'block', marginBottom: '1.5mm' }}
-            onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+            onError={handleBrandLogoError}
           />
           <div style={{ fontSize: '7pt', color: '#555', lineHeight: 1.7 }}>
             {company.address}, {company.city}<br />
@@ -295,7 +297,7 @@ export function PrintablePawnPaymentA4({ data, company: companyProp }: Printable
             <div className="inv-form-no">{fmtDate(data.paymentDate)}</div>
           </div>
         </div>
-        <div className="inv-company-sinhala-large">ඔනෙල්කා ජුවලරි</div>
+        <div className="inv-company-sinhala-large">{BRAND.isDemo ? BRAND.name : 'ඔනෙල්කා ජුවලරි'}</div>
         <div className="inv-company-name">{company.name}</div>
       </div>
 

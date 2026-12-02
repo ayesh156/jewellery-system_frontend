@@ -27,6 +27,7 @@ import {
 import { cn } from '../utils/cn';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
+import { BRAND, handleBrandLogoError } from '../config/brand';
 
 interface NavItem {
   name: string;
@@ -121,8 +122,12 @@ export function Layout() {
 
       {/* Sidebar */}
       <aside
+        style={{
+          top: 'var(--demo-banner-height, 0px)',
+          height: 'calc(100% - var(--demo-banner-height, 0px))',
+        }}
         className={cn(
-          'fixed top-0 left-0 z-50 h-full bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform transition-all duration-200 ease-in-out lg:translate-x-0 flex flex-col',
+          'fixed left-0 z-50 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform transition-all duration-200 ease-in-out lg:translate-x-0 flex flex-col',
           sidebarCollapsed ? 'w-[68px]' : 'w-64',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         )}
@@ -133,12 +138,12 @@ export function Layout() {
           sidebarCollapsed ? 'px-3 justify-center' : 'px-6'
         )}>
           <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0">
-            <img src="/logo.jpg" alt="Onelka" className="w-full h-full object-cover" />
+            <img src={BRAND.logoUrl} alt={BRAND.shortName} onError={handleBrandLogoError} className="w-full h-full object-cover" />
           </div>
           {!sidebarCollapsed && (
-            <div>
-              <h1 className="font-bold text-lg text-slate-800 dark:text-slate-100">Onelka</h1>
-              <p className="text-xs text-slate-500">Jewellery System</p>
+            <div className="min-w-0">
+              <h1 className="font-bold text-lg text-slate-800 dark:text-slate-100 truncate">{BRAND.shortName}</h1>
+              <p className="text-xs text-slate-500 truncate">{BRAND.isDemo ? 'Jewellery POS' : 'Jewellery System'}</p>
             </div>
           )}
           <button
@@ -237,9 +242,15 @@ export function Layout() {
       </aside>
 
       {/* Main content */}
-      <div className={cn('transition-all duration-200', sidebarCollapsed ? 'lg:pl-[68px]' : 'lg:pl-64')}>
+      <div
+        style={{ paddingTop: 'var(--demo-banner-height, 0px)' }}
+        className={cn('transition-all duration-200', sidebarCollapsed ? 'lg:pl-[68px]' : 'lg:pl-64')}
+      >
         {/* Top header */}
-        <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-950/80 backdrop-blur-lg border-b border-slate-200 dark:border-slate-800">
+        <header
+          style={{ top: 'var(--demo-banner-height, 0px)' }}
+          className="sticky z-40 bg-white/80 dark:bg-slate-950/80 backdrop-blur-lg border-b border-slate-200 dark:border-slate-800"
+        >
           <div className="flex items-center gap-4 px-4 py-3 lg:px-6">
             <button
               onClick={() => setSidebarOpen(true)}
@@ -287,7 +298,7 @@ export function Layout() {
                 )}
               >
                 <div className="w-8 h-8 rounded-full overflow-hidden ring-2 ring-amber-500/30">
-                  <img src="/logo.jpg" alt="" className="w-full h-full object-cover" />
+                  <img src={BRAND.logoUrl} alt="" onError={handleBrandLogoError} className="w-full h-full object-cover" />
                 </div>
                 <span className="hidden sm:block text-sm font-medium text-slate-700 dark:text-slate-200 max-w-[100px] truncate">
                   {user?.fullName?.split(' ')[0] || 'User'}
@@ -305,7 +316,7 @@ export function Layout() {
                   <div className="px-4 py-4 bg-gradient-to-r from-amber-500/10 via-yellow-500/5 to-transparent border-b border-slate-100 dark:border-slate-800">
                     <div className="flex items-center gap-3">
                       <div className="w-11 h-11 rounded-full overflow-hidden ring-2 ring-amber-500/40 shadow-lg">
-                        <img src="/logo.jpg" alt="" className="w-full h-full object-cover" />
+                        <img src={BRAND.logoUrl} alt="" onError={handleBrandLogoError} className="w-full h-full object-cover" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">

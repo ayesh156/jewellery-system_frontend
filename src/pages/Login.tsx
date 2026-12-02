@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Eye, EyeOff, Loader2, Lock, User } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { BRAND, handleBrandLogoError } from '../config/brand';
 
 export function Login() {
   const { login } = useAuth();
@@ -29,8 +30,23 @@ export function Login() {
     }
   };
 
+  const handleDemoLogin = async (demoUser: string) => {
+    setError('');
+    setLoading(true);
+    try {
+      await login(demoUser, 'demo123');
+    } catch (err: any) {
+      setError(err.message || 'Demo login failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen flex">
+    <div
+      style={{ paddingTop: 'var(--demo-banner-height, 0px)' }}
+      className="min-h-screen flex"
+    >
       {/* Left Panel — Branding */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
         {/* Animated gold particles */}
@@ -52,12 +68,12 @@ export function Login() {
           {/* Logo */}
           <div className="mb-10">
             <div className="w-24 h-24 rounded-3xl overflow-hidden shadow-2xl shadow-amber-500/20 rotate-12 hover:rotate-0 transition-transform duration-500">
-              <img src="/logo.jpg" alt="Onelka Jewellery" className="w-full h-full object-cover" />
+              <img src={BRAND.logoUrl} alt={BRAND.name} onError={handleBrandLogoError} className="w-full h-full object-cover" />
             </div>
           </div>
 
-          <h1 className="text-5xl font-bold text-white tracking-tight mb-3">
-            Onelka
+          <h1 className="text-5xl font-bold text-white tracking-tight mb-3 text-center">
+            {BRAND.shortName}
           </h1>
           <div className="flex items-center gap-3 mb-8">
             <div className="h-px w-12 bg-gradient-to-r from-transparent to-amber-500/50" />
@@ -68,7 +84,7 @@ export function Login() {
           </div>
 
           <p className="text-slate-400 text-center max-w-sm leading-relaxed">
-            Exquisite Craftsmanship Since 1985
+            {BRAND.tagline}
           </p>
 
           {/* Features */}
@@ -89,7 +105,7 @@ export function Login() {
         {/* Bottom attribution */}
         <div className="absolute bottom-8 left-0 right-0 text-center">
           <p className="text-xs text-slate-600">
-            &copy; {new Date().getFullYear()} Onelka Jewellery &middot; All Rights Reserved
+            &copy; {new Date().getFullYear()} {BRAND.name} &middot; All Rights Reserved
           </p>
         </div>
       </div>
@@ -99,9 +115,9 @@ export function Login() {
         {/* Mobile logo */}
         <div className="lg:hidden absolute top-8 left-1/2 -translate-x-1/2 flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl overflow-hidden">
-            <img src="/logo.jpg" alt="Onelka" className="w-full h-full object-cover" />
+            <img src={BRAND.logoUrl} alt={BRAND.shortName} onError={handleBrandLogoError} className="w-full h-full object-cover" />
           </div>
-          <span className="text-xl font-bold text-slate-800 dark:text-white">Onelka</span>
+          <span className="text-xl font-bold text-slate-800 dark:text-white">{BRAND.shortName}</span>
         </div>
 
         <div className="w-full max-w-md">
@@ -192,9 +208,31 @@ export function Login() {
             </button>
           </form>
 
+          {/* One-click Demo Login */}
+          {BRAND.isDemo && (
+            <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-800">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 text-center mb-3">
+                Quick Demo Access (One-Click Role Sign-In)
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {(['admin', 'manager', 'sales'] as const).map((role) => (
+                  <button
+                    key={role}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleDemoLogin(role)}
+                    className="py-2 px-3 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-semibold capitalize transition-colors disabled:opacity-50"
+                  >
+                    {role}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Footer */}
           <p className="mt-8 text-center text-xs text-slate-400 dark:text-slate-600">
-            Onelka Jewellery System
+            {BRAND.appTitle}
           </p>
         </div>
       </div>

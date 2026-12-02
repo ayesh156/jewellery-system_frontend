@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CompanyInfo, Clearance, InterestCalculation } from '../types';
 import { useAutoPrint } from '../utils/useAutoPrint';
+import { BRAND } from '../config/brand';
 
 interface PawnReceiptData extends Clearance {
   redemptionDate?: string;
@@ -139,10 +140,10 @@ export function PrintablePawnReceipt({ data, company }: PrintablePawnReceiptProp
 
       {/* Header */}
       <div className="pos-header">
-        <h1>{company?.name || 'Onelka Jewellery'}</h1>
+        <h1>{company?.name || BRAND.name}</h1>
         {company?.tagline && <p>{company.tagline}</p>}
-        <p>{company?.address || ''}</p>
-        <p>Tel: {company?.phone || ''}</p>
+        <p>{company?.address || BRAND.address}</p>
+        <p>Tel: {company?.phone || BRAND.phone}</p>
       </div>
 
       {/* Title */}
@@ -259,7 +260,7 @@ export function PrintablePawnReceipt({ data, company }: PrintablePawnReceiptProp
       <div className="pos-footer">
         <p>Items returned to customer.</p>
         <p>Thank you for your trust!</p>
-        <p>— {company?.name || 'Onelka Jewellery'} —</p>
+        <p>— {company?.name || BRAND.name} —</p>
       </div>
 
       <div className="pos-timestamp">

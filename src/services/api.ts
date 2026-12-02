@@ -44,8 +44,6 @@ async function request<T>(
   endpoint: string,
   options?: RequestInit,
 ): Promise<ApiResponse<T>> {
-  const url = `${API_BASE}${endpoint}`;
-
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...options?.headers as Record<string, string>,
@@ -56,6 +54,24 @@ async function request<T>(
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
+
+  // In Demo Mode, intercept all API calls client-side with zero network requests
+  if (import.meta.env.VITE_DEMO_MODE === 'true') {
+    const { handleMockApiRequest, MockApiError } = await import('../demo/mockApi');
+    try {
+      return await handleMockApiRequest<ApiResponse<T>>(endpoint, {
+        ...options,
+        headers,
+      });
+    } catch (err) {
+      if (err instanceof MockApiError) {
+        throw new ApiError(err.statusCode, err.message);
+      }
+      throw err;
+    }
+  }
+
+  const url = `${API_BASE}${endpoint}`;
 
   const res = await fetch(url, {
     headers,

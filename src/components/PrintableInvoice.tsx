@@ -2,6 +2,7 @@ import { forwardRef } from 'react';
 import type { Invoice, Customer, CompanyInfo } from '../types/index';
 import { formatCurrency, formatDate, formatWeight } from '../utils/formatters';
 import { useAutoPrint } from '../utils/useAutoPrint';
+import { BRAND, handleBrandLogoError } from '../config/brand';
 
 interface PrintableInvoiceProps {
   invoice: Invoice;
@@ -10,13 +11,13 @@ interface PrintableInvoiceProps {
 }
 
 const defaultCompany: CompanyInfo = {
-  name: 'Onelka Jewellery',
-  tagline: 'Exquisite Craftsmanship Since 1985',
-  address: 'Makandura, Matara.',
-  city: 'Matara',
-  country: 'Sri Lanka',
-  phone: '0770400789',
-  email: 'onelkajewellery95@gmail.com',
+  name: BRAND.name,
+  tagline: BRAND.tagline,
+  address: BRAND.address,
+  city: BRAND.city,
+  country: BRAND.country,
+  phone: BRAND.phone,
+  email: BRAND.email,
 };
 
 export const PrintableInvoice = forwardRef<HTMLDivElement, PrintableInvoiceProps>(
@@ -230,9 +231,9 @@ export const PrintableInvoice = forwardRef<HTMLDivElement, PrintableInvoiceProps
           {/* Absolute left — logo + address/tel/email below */}
           <div className="inv-header-left">
             <img
-              src="/logo.jpg" alt="Logo"
+              src={BRAND.logoUrl} alt={company.name}
               style={{ width: '50px', height: '50px', objectFit: 'contain', borderRadius: '4px', display: 'block', marginBottom: '1.5mm' }}
-              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+              onError={handleBrandLogoError}
             />
             <div style={{ fontSize: '7pt', color: '#555', lineHeight: 1.7 }}>
               {company.address}, {company.city}<br />
@@ -253,7 +254,7 @@ export const PrintableInvoice = forwardRef<HTMLDivElement, PrintableInvoiceProps
 
           {/* Center — Sinhala name, English name only */}
           <div className="inv-logo-name-row">
-            <div className="inv-company-sinhala-large">ඔනෙල්කා ජුවලරි</div>
+            <div className="inv-company-sinhala-large">{BRAND.isDemo ? BRAND.name : 'ඔනෙල්කා ජුවලරි'}</div>
           </div>
           <div className="inv-company-name">{company.name}</div>
 

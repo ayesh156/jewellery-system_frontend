@@ -1,5 +1,6 @@
 import type { CompanyInfo } from '../types';
 import { useAutoPrint } from '../utils/useAutoPrint';
+import { BRAND, handleBrandLogoError } from '../config/brand';
 
 interface PaymentData {
   clearanceNumber: string;
@@ -394,16 +395,16 @@ export function PrintablePawnPaymentPOS({ data, company }: PrintablePawnPaymentP
       <div className="pos-header">
         <div className="pos-logo-row">
           <img
-            src="/logo.jpg" alt=""
+            src={BRAND.logoUrl} alt=""
             style={{ width: '28px', height: '28px', objectFit: 'contain', borderRadius: '3px' }}
-            onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+            onError={handleBrandLogoError}
           />
-          <div className="pos-company-si">ඔනෙල්කා ජුවලරි</div>
+          <div className="pos-company-si">{BRAND.isDemo ? BRAND.shortName : 'ඔනෙල්කා ජුවලරි'}</div>
         </div>
-        <div className="pos-company-en">{company?.name || 'Onelka Jewellery'}</div>
+        <div className="pos-company-en">{company?.name || BRAND.name}</div>
         <div className="pos-contact">
-          {company?.address || 'Makandura, Matara'}<br />
-          දු.ල. / Tel: {company?.phone || '0770400789'}
+          {company?.address || BRAND.address}<br />
+          දු.ල. / Tel: {company?.phone || BRAND.phone}
         </div>
       </div>
 
@@ -578,9 +579,9 @@ export function PrintablePawnPaymentPOS({ data, company }: PrintablePawnPaymentP
         <div className="pos-footer-si">ස්තූතියි! 🙏</div>
         <div className="pos-footer-en">Thank you for your patronage</div>
         <div className="pos-footer-contact">
-          {company?.name || 'Onelka Jewellery'}<br />
-          {company?.address || 'Makandura, Matara'}<br />
-          {company?.phone || '0770400789'}
+          {company?.name || BRAND.name}<br />
+          {company?.address || BRAND.address}<br />
+          {company?.phone || BRAND.phone}
         </div>
         <div className="pos-timestamp">{printTime}</div>
       </div>

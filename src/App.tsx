@@ -27,7 +27,14 @@ import { invoicesApi, clearanceApi, companyApi, pawningTermsApi } from './servic
 import type { PawningTerm } from './services/api';
 import { Toaster } from 'react-hot-toast';
 import type { CompanyInfo } from './types';
+import { BRAND } from './config/brand';
+import { DemoBanner } from './components/DemoBanner';
 import './index.css';
+
+const routerBasename =
+  import.meta.env.VITE_DEMO_MODE === 'true'
+    ? (import.meta.env.VITE_DEMO_SUBPATH || '/demo/jewellery-pos').replace(/\/$/, '')
+    : undefined;
 
 // Private route wrapper — redirects to login if not authenticated
 function PrivateRoute({ children }: { children: React.ReactNode }) {
@@ -78,10 +85,10 @@ function PrintPreviewWrapper({ children, title }: PrintPreviewProps) {
       <style>{`
         .print-toolbar {
           position: fixed;
-          top: 0;
+          top: var(--demo-banner-height, 0px);
           left: 0;
           right: 0;
-          z-index: 9999;
+          z-index: 85;
           background: #1e293b;
           color: #f1f5f9;
           display: flex;
@@ -133,7 +140,7 @@ function PrintPreviewWrapper({ children, title }: PrintPreviewProps) {
           color: #f1f5f9;
         }
         .print-preview-body {
-          padding-top: 56px;
+          padding-top: calc(56px + var(--demo-banner-height, 0px));
           background: #1e293b;
           min-height: 100vh;
         }
@@ -143,9 +150,9 @@ function PrintPreviewWrapper({ children, title }: PrintPreviewProps) {
         @media print {
           @page { margin: 5mm; }
           html, body { margin: 0 !important; padding: 0 !important; }
-          .print-toolbar { display: none !important; }
+          .print-toolbar { display: none !important; top: 0 !important; }
           .no-print { display: none !important; }
-          .print-preview-body { padding-top: 0; background: white; min-height: auto; }
+          .print-preview-body { padding-top: 0 !important; background: white; min-height: auto; }
           .print-capture-area { background: white; margin: 0 !important; padding: 0 !important; }
         }
       `}</style>
@@ -468,10 +475,15 @@ function PrintPawnTicketPage() {
 }
 
 function App() {
+  React.useEffect(() => {
+    document.title = BRAND.appTitle;
+  }, []);
+
   return (
     <ThemeProvider>
       <AuthProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={routerBasename}>
+        {BRAND.isDemo && <DemoBanner />}
         <Toaster
           position="top-right"
           toastOptions={{

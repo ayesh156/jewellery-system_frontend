@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Plus,
@@ -24,6 +24,7 @@ import { Badge } from '../components/ui/Badge';
 import { Combobox } from '../components/ui/Combobox';
 import { DateCombobox } from '../components/ui/DateCombobox';
 import { mockCustomers, mockPawnInterestConfigs } from '../data/mockData';
+import { customersApi } from '../services/api';
 import { formatCurrency, formatWeight } from '../utils/formatters';
 import { cn } from '../utils/cn';
 import {
@@ -134,14 +135,24 @@ export function CreatePawnTicket() {
   const [internalNotes, setInternalNotes] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  const [customers, setCustomers] = useState(mockCustomers);
+
+  useEffect(() => {
+    customersApi.getAll({ isActive: 'true', limit: 100 }).then((res) => {
+      if (Array.isArray(res.data) && res.data.length > 0) {
+        setCustomers(res.data);
+      }
+    }).catch(() => {});
+  }, []);
+
   // Customer options for combobox
   const customerOptions = useMemo(() => {
-    return mockCustomers.map(c => ({
+    return customers.map(c => ({
       value: c.id,
       label: c.name,
       description: c.phone,
     }));
-  }, []);
+  }, [customers]);
 
   // Calculate totals
   const calculations = useMemo(() => {
@@ -189,14 +200,14 @@ export function CreatePawnTicket() {
   // Handle customer selection
   const handleCustomerSelect = useCallback((value: string) => {
     setCustomerId(value);
-    const customer = mockCustomers.find(c => c.id === value);
+    const customer = customers.find(c => c.id === value);
     if (customer) {
       setCustomerName(customer.name);
       setCustomerPhone(customer.phone);
-      setCustomerAddress(`${customer.address}, ${customer.city}`);
+      setCustomerAddress(customer.city ? `${customer.address}, ${customer.city}` : customer.address);
       setCustomerNIC(customer.nic || '');
     }
-  }, []);
+  }, [customers]);
 
   // Handle item changes
   const handleItemChange = useCallback((index: number, field: keyof PawnItemForm, value: unknown) => {

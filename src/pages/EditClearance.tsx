@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -24,6 +24,7 @@ import { Combobox } from '../components/ui/Combobox';
 import { Badge } from '../components/ui/Badge';
 import { productsApi, customersApi, clearanceApi, companyApi } from '../services/api';
 import { formatCurrency, formatWeight } from '../utils/formatters';
+import { cn } from '../utils/cn';
 import type { JewelleryItem, Customer, Clearance, InvoiceItem, PaymentMethod } from '../types';
 
 const paymentMethods: PaymentMethod[] = ['cash', 'card', 'bank-transfer', 'cheque', 'credit'];
@@ -47,10 +48,31 @@ export function EditClearance() {
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [customerSearchQuery, setCustomerSearchQuery] = useState('');
   const [showCustomerSearch, setShowCustomerSearch] = useState(false);
+  const customerSearchRef = useRef<HTMLDivElement>(null);
 
   // Product selection
   const [productSearchQuery, setProductSearchQuery] = useState('');
   const [showProductSearch, setShowProductSearch] = useState(false);
+  const productSearchRef = useRef<HTMLDivElement>(null);
+
+  // Close search dropdowns reliably on outside pointer press instead of racy onBlur timeouts
+  useEffect(() => {
+    const handleOutsidePress = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node;
+      if (customerSearchRef.current && !customerSearchRef.current.contains(target)) {
+        setShowCustomerSearch(false);
+      }
+      if (productSearchRef.current && !productSearchRef.current.contains(target)) {
+        setShowProductSearch(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsidePress);
+    document.addEventListener('touchstart', handleOutsidePress);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsidePress);
+      document.removeEventListener('touchstart', handleOutsidePress);
+    };
+  }, []);
 
   // Clearance items
   const [clearanceItems, setClearanceItems] = useState<InvoiceItem[]>([]);
@@ -483,7 +505,7 @@ export function EditClearance() {
         {/* Main Content */}
         <div className="lg:col-span-2 space-y-6">
           {/* Customer Selection */}
-          <Card className="relative z-30 overflow-visible">
+          <Card className={cn('relative overflow-visible', showCustomerSearch ? 'z-50' : 'z-30')}>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <User className="w-5 h-5 text-blue-400" />
@@ -517,7 +539,7 @@ export function EditClearance() {
                   </Button>
                 </div>
               ) : (
-                <div className="relative">
+                <div ref={customerSearchRef} className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none z-10" />
                   <Input
                     placeholder="Search customer by name or phone..."
@@ -527,7 +549,6 @@ export function EditClearance() {
                       setShowCustomerSearch(true);
                     }}
                     onFocus={() => setShowCustomerSearch(true)}
-                    onBlur={() => setTimeout(() => setShowCustomerSearch(false), 200)}
                     className="pl-10"
                   />
                   {showCustomerSearch && customerSearchQuery && (
@@ -535,9 +556,13 @@ export function EditClearance() {
                       {filteredCustomers.length > 0 ? (
                         filteredCustomers.map((customer) => (
                           <button
+                            type="button"
                             key={customer.id}
                             className="w-full flex items-center gap-3 p-4 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors text-left border-b border-slate-100 dark:border-slate-700/50 last:border-b-0"
-                            onClick={() => handleSelectCustomer(customer)}
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              handleSelectCustomer(customer);
+                            }}
                           >
                             <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center shrink-0">
                               <span className="text-sm font-medium text-blue-400">
@@ -586,7 +611,7 @@ export function EditClearance() {
           </Card>
 
           {/* Product Selection */}
-          <Card className="relative z-20 overflow-visible">
+          <Card className={cn('relative overflow-visible', showProductSearch ? 'z-50' : 'z-20')}>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Gem className="w-5 h-5 text-amber-400" />
@@ -600,7 +625,7 @@ export function EditClearance() {
             </CardHeader>
 
             {/* Full-width search bar */}
-            <div className="relative px-5 pb-4 -mt-2">
+            <div ref={productSearchRef} className="relative px-5 pb-4 -mt-2">
               <div className="relative group">
                 <div className="relative flex items-center rounded-2xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/60 shadow-sm group-focus-within:border-amber-500/50 transition-colors duration-200 overflow-hidden">
                   <div className="pl-5 pr-3 flex items-center shrink-0">
@@ -615,7 +640,6 @@ export function EditClearance() {
                       setShowProductSearch(true);
                     }}
                     onFocus={() => setShowProductSearch(true)}
-                    onBlur={() => setTimeout(() => setShowProductSearch(false), 200)}
                     className="flex-1 py-4 pr-4 text-sm bg-transparent text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
                   />
                   <div className="pr-4 flex items-center gap-2 shrink-0">
@@ -649,13 +673,17 @@ export function EditClearance() {
                         const isOutOfStock = availableStock <= 0;
                         return (
                           <button
+                            type="button"
                             key={product.id}
                             className={`w-full flex items-center gap-3 px-4 py-3 transition-colors text-left border-b border-slate-100 dark:border-slate-700/50 last:border-b-0 ${
                               isOutOfStock
                                 ? 'opacity-50 cursor-not-allowed bg-slate-50 dark:bg-slate-800/30'
                                 : 'hover:bg-amber-50 dark:hover:bg-amber-500/5'
                             }`}
-                            onClick={() => handleAddProduct(product)}
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              handleAddProduct(product);
+                            }}
                           >
                             <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
                               isOutOfStock

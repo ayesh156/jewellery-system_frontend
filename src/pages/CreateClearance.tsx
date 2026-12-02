@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, Plus, Trash2, Search, Gem, User, FileText, Save, X,
@@ -14,6 +14,7 @@ import { Modal, ModalContent, ModalFooter } from '../components/ui/Modal';
 import { DateCombobox } from '../components/ui/DateCombobox';
 import { productsApi, customersApi, clearanceApi, countersApi, companyApi, categoriesApi } from '../services/api';
 import { formatCurrency, formatWeight } from '../utils/formatters';
+import { cn } from '../utils/cn';
 import type { JewelleryItem, JewelleryCategory, Customer, Clearance, InvoiceItem, MetalType, GoldKarat } from '../types';
 
 const metalTypes: MetalType[] = ['gold', 'silver', 'platinum', 'palladium', 'white-gold', 'rose-gold'];
@@ -27,8 +28,29 @@ export function CreateClearance() {
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [customerSearchQuery, setCustomerSearchQuery] = useState('');
   const [showCustomerSearch, setShowCustomerSearch] = useState(false);
+  const customerSearchRef = useRef<HTMLDivElement>(null);
   const [productSearchQuery, setProductSearchQuery] = useState('');
   const [showProductSearch, setShowProductSearch] = useState(false);
+  const productSearchRef = useRef<HTMLDivElement>(null);
+
+  // Close customer/collateral search dropdowns reliably on outside press instead of racy onBlur timeouts
+  useEffect(() => {
+    const handleOutsidePress = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node;
+      if (customerSearchRef.current && !customerSearchRef.current.contains(target)) {
+        setShowCustomerSearch(false);
+      }
+      if (productSearchRef.current && !productSearchRef.current.contains(target)) {
+        setShowProductSearch(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsidePress);
+    document.addEventListener('touchstart', handleOutsidePress);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsidePress);
+      document.removeEventListener('touchstart', handleOutsidePress);
+    };
+  }, []);
   const [manualItemMode, setManualItemMode] = useState(false);
   const [manualItemForm, setManualItemForm] = useState({ name: '', description: '', metalType: 'gold', karat: '22K', weight: '', itemValue: '', assessedValue: '' });
   const [clearanceItems, setClearanceItems] = useState<InvoiceItem[]>([]);
@@ -272,7 +294,8 @@ export function CreateClearance() {
         createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
       };
       localStorage.setItem('printClearance', JSON.stringify(clearance));
-      window.open(`/clearance/${clearanceId}/print`, '_blank');
+      const basePrefix = import.meta.env.BASE_URL.replace(/\/$/, '');
+      window.open(`${basePrefix}/clearance/${clearanceId}/print`, '_blank');
       navigate('/clearance');
     } catch (err: any) { toast.error(err.message || 'Failed to create pawn ticket'); } finally { setSaving(false); }
   };
@@ -302,7 +325,7 @@ export function CreateClearance() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {/* Customer Selection */}
-          <Card className="relative z-30 overflow-visible">
+          <Card className={cn('relative overflow-visible', showCustomerSearch ? 'z-50' : 'z-30')}>
             <CardHeader><CardTitle className="flex items-center gap-2"><User className="w-5 h-5 text-blue-400" />Customer</CardTitle></CardHeader>
             <CardContent>
               {selectedCustomer ? (
@@ -321,15 +344,15 @@ export function CreateClearance() {
                 </div>
               ) : (
                 <div className="flex gap-2">
-                  <div className="relative flex-1">
+                  <div ref={customerSearchRef} className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none z-10" />
                     <Input placeholder="Search customer by name or phone..." value={customerSearchQuery}
                       onChange={(e) => { setCustomerSearchQuery(e.target.value); setShowCustomerSearch(true); }}
-                      onFocus={() => setShowCustomerSearch(true)} onBlur={() => setTimeout(() => setShowCustomerSearch(false), 200)} className="pl-10" />
+                      onFocus={() => setShowCustomerSearch(true)} className="pl-10" />
                     {showCustomerSearch && customerSearchQuery && (
                       <div className="absolute z-[9999] w-full mt-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xl max-h-72 overflow-y-auto">
                         {filteredCustomers.length > 0 ? filteredCustomers.map((c) => (
-                          <button key={c.id} className="w-full flex items-center gap-3 p-3 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors text-left border-b border-slate-100 dark:border-slate-700/50 last:border-b-0" onClick={() => handleSelectCustomer(c)}>
+                          <button type="button" key={c.id} className="w-full flex items-center gap-3 p-3 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors text-left border-b border-slate-100 dark:border-slate-700/50 last:border-b-0" onMouseDown={(e) => { e.preventDefault(); handleSelectCustomer(c); }}>
                             <div className="w-9 h-9 rounded-full bg-blue-500/20 flex items-center justify-center shrink-0"><span className="text-sm font-medium text-blue-400">{c.name.split(' ').map(n => n[0]).join('').slice(0, 2)}</span></div>
                             <div className="flex-1 min-w-0"><p className="font-medium text-sm text-slate-800 dark:text-slate-200 truncate">{c.name}</p><p className="text-xs text-slate-600 dark:text-slate-400">{c.phone}</p></div>
                           </button>
@@ -367,7 +390,7 @@ export function CreateClearance() {
           </Card>
 
           {/* Collateral Items */}
-          <Card className="relative z-20 overflow-visible">
+          <Card className={cn('relative overflow-visible', showProductSearch ? 'z-50' : 'z-20')}>
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2">
@@ -426,14 +449,14 @@ export function CreateClearance() {
                 </div>
               </CardContent>
             ) : (
-              <div className="relative px-5 pb-4 -mt-2">
+              <div ref={productSearchRef} className="relative px-5 pb-4 -mt-2">
                 <div className="flex gap-2">
                   <div className="relative flex-1 group">
                     <div className="relative flex items-center rounded-2xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/60 shadow-sm group-focus-within:border-amber-500/50 transition-colors duration-200 overflow-hidden">
                       <div className="pl-5 pr-3 flex items-center shrink-0"><Search className="w-5 h-5 text-slate-400 group-focus-within:text-amber-500 transition-colors duration-300" /></div>
                       <input type="text" placeholder="Search by name, SKU, or barcode..." value={productSearchQuery}
                         onChange={(e) => { setProductSearchQuery(e.target.value); setShowProductSearch(true); }}
-                        onFocus={() => setShowProductSearch(true)} onBlur={() => setTimeout(() => setShowProductSearch(false), 200)}
+                        onFocus={() => setShowProductSearch(true)}
                         className="flex-1 py-3.5 pr-4 text-sm bg-transparent text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none" />
                       {productSearchQuery && <button type="button" onMouseDown={(e) => { e.preventDefault(); setProductSearchQuery(''); setShowProductSearch(false); }} className="pr-4 text-slate-400 hover:text-slate-600"><X className="w-4 h-4" /></button>}
                     </div>
@@ -445,7 +468,7 @@ export function CreateClearance() {
                             {filteredProducts.map((product) => {
                               const avail = getAvailableStock(product); const oos = avail <= 0;
                               return (
-                                <button key={product.id} className={`w-full flex items-center gap-3 px-4 py-3 transition-colors text-left border-b border-slate-100 dark:border-slate-700/50 last:border-b-0 ${oos ? 'opacity-50 cursor-not-allowed' : 'hover:bg-amber-50 dark:hover:bg-amber-500/5'}`} onClick={() => !oos && handleAddProduct(product)} disabled={oos}>
+                                <button type="button" key={product.id} className={`w-full flex items-center gap-3 px-4 py-3 transition-colors text-left border-b border-slate-100 dark:border-slate-700/50 last:border-b-0 ${oos ? 'opacity-50 cursor-not-allowed' : 'hover:bg-amber-50 dark:hover:bg-amber-500/5'}`} onMouseDown={(e) => { e.preventDefault(); if (!oos) handleAddProduct(product); }} disabled={oos}>
                                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${oos ? 'bg-slate-200/50 border-slate-300/30' : 'bg-gradient-to-br from-amber-400/20 to-yellow-500/10 border-amber-400/20'}`}><Gem className={`w-5 h-5 ${oos ? 'text-slate-400' : 'text-amber-400'}`} /></div>
                                   <div className="flex-1 min-w-0">
                                     <p className="font-medium text-slate-800 dark:text-slate-200 truncate">{product.name}</p>

@@ -2,7 +2,18 @@
   "buildCommand": "npm install && npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/demo/jewellery-pos",
+      "permanent": false
+    }
+  ],
   "rewrites": [
+    { "source": "/demo/jewellery-pos/assets/(.*)", "destination": "/assets/$1" },
+    { "source": "/demo/jewellery-pos/(.*\\..*)", "destination": "/$1" },
+    { "source": "/demo/jewellery-pos", "destination": "/index.html" },
+    { "source": "/demo/jewellery-pos/(.*)", "destination": "/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [

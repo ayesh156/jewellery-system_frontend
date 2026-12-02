@@ -1,5 +1,6 @@
 import jsPDF from 'jspdf';
 import { formatCurrency, formatDate, formatWeight } from './formatters';
+import { BRAND } from '../config/brand';
 
 // ─── Types ──────────────────────────────────────────────────────
 interface CompanyInfo {
@@ -127,7 +128,7 @@ export function generateReportPdf(data: ReportData): void {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
   doc.setTextColor(BLACK);
-  doc.text(data.company.name || 'Onelka Jewellery', MARGIN, 16);
+  doc.text(data.company.name || BRAND.name, MARGIN, 16);
 
   // Tagline
   if (data.company.tagline) {
@@ -597,7 +598,7 @@ export function generateReportPdf(data: ReportData): void {
   const totalPages = doc.getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
-    addFooter(doc, i, totalPages, data.company.name || 'Onelka Jewellery');
+    addFooter(doc, i, totalPages, data.company.name || BRAND.name);
   }
 
   // ── Save ──

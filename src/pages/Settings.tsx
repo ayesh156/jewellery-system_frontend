@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { BRAND, handleBrandLogoError } from '../config/brand';
 import {
   Building2,
   User,
@@ -394,7 +395,7 @@ export function Settings() {
         <div className="space-y-4">
           <div className="flex items-center gap-4">
             <div className="w-24 h-24 rounded-xl overflow-hidden bg-gradient-to-br from-amber-500/20 to-yellow-500/10 flex items-center justify-center">
-              <img src="/logo.jpg" alt="Shop Logo" className="w-full h-full object-contain" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+              <img src={BRAND.logoUrl} alt="Shop Logo" className="w-full h-full object-contain" onError={handleBrandLogoError} />
             </div>
             <div>
               <Button variant="outline" size="sm">

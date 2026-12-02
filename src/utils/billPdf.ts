@@ -84,13 +84,15 @@ export function formatPhoneForWhatsApp(phone: string): string {
   return p.replace('+', '');
 }
 
+import { BRAND } from '../config/brand';
+
 /**
  * Open WhatsApp with a pre-filled message for the customer.
  */
 export function openWhatsApp(phone: string, customerName: string, documentName: string) {
   const formatted = formatPhoneForWhatsApp(phone);
   const message = encodeURIComponent(
-    `Dear ${customerName},\n\nPlease find your ${documentName} from Onelka Jewellery.\n\nThank you for your trust!\n— Onelka Jewellery`
+    `Dear ${customerName},\n\nPlease find your ${documentName} from ${BRAND.name}.\n\nThank you for your trust!\n— ${BRAND.name}`
   );
   window.open(`https://wa.me/${formatted}?text=${message}`, '_blank');
 }

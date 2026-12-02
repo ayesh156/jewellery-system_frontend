@@ -4,6 +4,7 @@ import { formatCurrency, formatDate, formatWeight } from '../utils/formatters';
 import { estimateInterestForPeriod } from '../utils/pawnCalculations';
 import type { PawningTerm } from '../services/api';
 import { useAutoPrint } from '../utils/useAutoPrint';
+import { BRAND, handleBrandLogoError } from '../config/brand';
 
 interface PrintablePawnTicketProps {
   ticket: PawnTicket;
@@ -12,15 +13,14 @@ interface PrintablePawnTicketProps {
 }
 
 const defaultCompany: CompanyInfo = {
-  name: 'Onelka Jewellery',
-  tagline: 'Exquisite Craftsmanship Since 1985',
-  address: 'No. 123, Galle Road',
-  city: 'Colombo 03, Sri Lanka',
-  country: 'Sri Lanka',
-  phone: '+94 11 234 5678',
-  phone2: '+94 77 123 4567',
-  email: 'info@onelkajewellery.lk',
-  website: 'www.onelkajewellery.lk',
+  name: BRAND.name,
+  tagline: BRAND.tagline,
+  address: BRAND.address,
+  city: BRAND.city,
+  country: BRAND.country,
+  phone: BRAND.phone,
+  email: BRAND.email,
+  website: BRAND.website,
   registrationNumber: 'REG-2024-001',
   taxNumber: 'TIN-123456789',
 };
@@ -362,9 +362,9 @@ export const PrintablePawnTicket = forwardRef<HTMLDivElement, PrintablePawnTicke
         {/* ── HEADER ── */}
         <div className="ppt-header">
           <div className="ppt-header-left">
-            <img src="/logo.jpg" alt="Logo"
+            <img src={BRAND.logoUrl} alt={company.name}
               style={{ width: '50px', height: '50px', objectFit: 'contain', borderRadius: '4px', display: 'block', marginBottom: '1.5mm' }}
-              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+              onError={handleBrandLogoError} />
             <div style={{ fontSize: '7pt', color: '#555', lineHeight: 1.7 }}>
               {company.address}, {company.city}<br />
               Tel: {company.phone}{company.phone2 ? ` / ${company.phone2}` : ''}<br />
@@ -379,7 +379,7 @@ export const PrintablePawnTicket = forwardRef<HTMLDivElement, PrintablePawnTicke
               <div className="ppt-form-no">Head Office</div>
             </div>
           </div>
-          <div className="ppt-company-sinhala-large">ඔනෙල්කා ජුවලරි</div>
+          <div className="ppt-company-sinhala-large">{BRAND.isDemo ? BRAND.name : 'ඔනෙල්කා ජුවලරි'}</div>
           <div className="ppt-company-name">{company.name}</div>
         </div>
 

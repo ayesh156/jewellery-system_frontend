@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react';
 import { authApi, getStoredToken, setStoredToken, removeStoredToken, type AuthUser } from '../services/api';
+import { loadDemoState, makeDemoToken } from '../demo/mockApi';
 
 interface AuthContextType {
   user: AuthUser | null;
@@ -12,9 +13,35 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true';
+
+/**
+ * Synchronously resolves the initial demo admin (or currently selected demo user)
+ * so first render in Demo Mode bypasses `/login` with zero loading flash.
+ */
+function getInitialDemoUser(): AuthUser | null {
+  if (!isDemoMode) return null;
+  const state = loadDemoState();
+  const existingToken = getStoredToken();
+  const tokenUserId = existingToken?.startsWith('demo-token-')
+    ? existingToken.slice('demo-token-'.length)
+    : null;
+
+  const matched =
+    (tokenUserId ? state.users.find((u) => u.id === tokenUserId) : null) ||
+    state.users.find((u) => u.role === 'admin') ||
+    state.users[0];
+
+  if (!matched) return null;
+  const { password: _pw, ...safeUser } = matched;
+  setStoredToken(makeDemoToken(safeUser.id));
+  localStorage.setItem('shopCode', safeUser.shopCode);
+  return safeUser;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<AuthUser | null>(() => getInitialDemoUser());
+  const [isLoading, setIsLoading] = useState<boolean>(() => !isDemoMode);
 
   const refreshUser = useCallback(async () => {
     const token = getStoredToken();
@@ -38,8 +65,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (isDemoMode && user) return;
     refreshUser();
-  }, [refreshUser]);
+  }, [refreshUser, user]);
 
   const login = useCallback(async (username: string, password: string) => {
     const res = await authApi.login(username, password);

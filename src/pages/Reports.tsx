@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { BRAND } from '../config/brand';
 import {
   Calendar,
   Download,
@@ -156,7 +157,7 @@ export function Reports() {
       const { from, to, label } = getDateRange();
       const reportData: ReportData = {
         company: {
-          name: company?.name || 'Onelka Jewellery',
+          name: company?.name || BRAND.name,
           tagline: company?.tagline,
           address: company?.address,
           city: company?.city,

@@ -3,6 +3,7 @@ import type { Clearance, Customer, CompanyInfo } from '../types/index';
 import { formatCurrency, formatDate, formatWeight } from '../utils/formatters';
 import type { PawningTerm } from '../services/api';
 import { useAutoPrint } from '../utils/useAutoPrint';
+import { BRAND, handleBrandLogoError } from '../config/brand';
 
 interface PrintableClearanceProps {
   clearance: Clearance;
@@ -12,13 +13,13 @@ interface PrintableClearanceProps {
 }
 
 const defaultCompany: CompanyInfo = {
-  name: 'Onelka Jewellery',
-  tagline: 'Exquisite Craftsmanship Since 1985',
-  address: 'Makandura, Matara.',
-  city: 'Matara',
-  country: 'Sri Lanka',
-  phone: '0770400789',
-  email: 'onelkajewellery95@gmail.com',
+  name: BRAND.name,
+  tagline: BRAND.tagline,
+  address: BRAND.address,
+  city: BRAND.city,
+  country: BRAND.country,
+  phone: BRAND.phone,
+  email: BRAND.email,
 };
 
 export const PrintableClearance = forwardRef<HTMLDivElement, PrintableClearanceProps>(
@@ -222,9 +223,9 @@ export const PrintableClearance = forwardRef<HTMLDivElement, PrintableClearanceP
         {/* ── HEADER ── */}
         <div className="pct-header">
           <div className="pct-header-left">
-            <img src="/logo.jpg" alt="Logo"
+            <img src={BRAND.logoUrl} alt={company.name}
               style={{ width: '50px', height: '50px', objectFit: 'contain', borderRadius: '4px', display: 'block', marginBottom: '1.5mm' }}
-              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+              onError={handleBrandLogoError} />
             <div style={{ fontSize: '7pt', color: '#555', lineHeight: 1.7 }}>
               {company.address}, {company.city}<br />
               Tel: {company.phone}{company.phone2 ? ` / ${company.phone2}` : ''}<br />
@@ -239,7 +240,7 @@ export const PrintableClearance = forwardRef<HTMLDivElement, PrintableClearanceP
               <div className="pct-form-no">Head Office</div>
             </div>
           </div>
-          <div className="pct-company-sinhala-large">ඔනෙල්කා ජුවලරි</div>
+          <div className="pct-company-sinhala-large">{BRAND.isDemo ? BRAND.name : 'ඔනෙල්කා ජුවලරි'}</div>
           <div className="pct-company-name">{company.name}</div>
         </div>
 

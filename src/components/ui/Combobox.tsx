@@ -160,7 +160,7 @@ export function Combobox({
 
   // Handle click outside (must check both container and portal dropdown)
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
       const target = event.target as Node;
       const clickedInContainer = containerRef.current?.contains(target);
       const clickedInDropdown = dropdownRef.current?.contains(target);
@@ -172,7 +172,11 @@ export function Combobox({
     };
 
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+    };
   }, []);
 
   // Scroll active option into view
@@ -367,7 +371,10 @@ export function Combobox({
           !isActive && 'hover:bg-slate-100 dark:hover:bg-slate-700/50',
           isSelected && !isActive && 'bg-slate-100 dark:bg-slate-700/30'
         )}
-        onClick={() => !option.disabled && handleSelect(option)}
+        onMouseDown={(e) => {
+          e.preventDefault();
+          if (!option.disabled) handleSelect(option);
+        }}
         onMouseEnter={() => !option.disabled && setActiveIndex(flatIndex)}
       >
         {/* Check mark for selected */}
