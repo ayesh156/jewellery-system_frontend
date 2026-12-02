@@ -36,6 +36,9 @@ const routerBasename =
     ? (import.meta.env.VITE_DEMO_SUBPATH || '/demo/jewellery-pos').replace(/\/$/, '')
     : undefined;
 
+const defaultHomeRoute =
+  import.meta.env.VITE_DEMO_MODE === 'true' ? '/invoices/create' : '/dashboard';
+
 // Private route wrapper — redirects to login if not authenticated
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
@@ -521,7 +524,7 @@ function App() {
 
         {/* Main App Routes with Layout — Protected */}
         <Route element={<PrivateRoute><Layout /></PrivateRoute>}>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/" element={<Navigate to={defaultHomeRoute} replace />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/products" element={<Products />} />
           <Route path="/customers" element={<Customers />} />
@@ -538,7 +541,7 @@ function App() {
         </Route>
 
         {/* 404 */}
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<Navigate to={defaultHomeRoute} replace />} />
       </Routes>
       </BrowserRouter>
       </AuthProvider>
@@ -561,7 +564,7 @@ function LoginRoute() {
     );
   }
 
-  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <Login />;
+  return isAuthenticated ? <Navigate to={defaultHomeRoute} replace /> : <Login />;
 }
 
 export default App;
