@@ -9,6 +9,10 @@
     "lint": "eslint .",
     "preview": "vite preview"
   },
+  "allowScripts": {
+    "esbuild": true,
+    "core-js": false
+  },
   "dependencies": {
     "@radix-ui/react-select": "^2.2.6",
     "@types/jspdf": "^1.3.3",
